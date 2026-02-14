@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de RPG - Aventureiro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Cinzel', serif;
+    background-image: 
+        radial-gradient(circle at 20% 50%, rgba(120, 53, 15, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 69, 19, 0.1) 0%, transparent 50%);
+}
+
+.parchment {
+    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+    box-shadow: 
+        inset 0 0 30px rgba(0,0,0,0.5),
+        0 10px 30px rgba(0,0,0,0.8);
+}
+
+.medieval-input {
+    transition: all 0.3s ease;
+    background: rgba(30, 30, 30, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.medieval-input:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(234, 179, 8, 0.3);
+    background: rgba(40, 40, 40, 0.9);
+}
+
+.stat-box {
+    position: relative;
+    transition: transform 0.2s ease;
+}
+
+.stat-box:hover {
+    transform: scale(1.05);
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+}
+
+.item-slot {
+    aspect-ratio: 1;
+    transition: all 0.3s ease;
+}
+
+.item-slot:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(234, 179, 8, 0.4);
+}
+
+.btn-rpg {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-rpg::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-rpg:hover::before {
+    left: 100%;
+}
+
+.btn-rpg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+}
+
+.character-portrait {
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #ca8a04;
+    box-shadow: 
+        0 0 20px rgba(202, 138, 4, 0.3),
+        inset 0 0 20px rgba(0,0,0,0.5);
+}
+
+.character-portrait img {
+    transition: transform 0.3s ease;
+}
+
+.character-portrait:hover img {
+    transform: scale(1.05);
+}
+
+.section-title {
+    font-family: 'MedievalSharp', cursive;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    position: relative;
+    display: inline-block;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ca8a04, transparent);
+}
+
+@media (max-width: 1024px) {
+    .inventory-grid {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .inventory-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Loading animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+</style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-200 min-h-screen p-4 md:p-6">
+
+<!-- Header -->
+<header class="text-center mb-8 fade-in">
+    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-yellow-500 drop-shadow-2xl" style="font-family: 'MedievalSharp', cursive;">
+        ⚔️ Ficha do Aventureiro ⚔️
+    </h1>
+    <p class="text-gray-400 mt-2 text-sm md:text-base">Registre sua jornada épica</p>
+</header>
+
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- COLUNA ESQUERDA - Informações Básicas -->
+    <aside class="lg:col-span-4 space-y-6 fade-in" style="animation-delay: 0.1s;">
+        
+        <!-- Card do Personagem -->
+        <div class="parchment border-2 border-yellow-600 p-6 rounded-2xl">
+            
+            <!-- Foto do Personagem -->
+            <div class="character-portrait rounded-xl mb-4 overflow-hidden bg-gray-800">
+                <img id="preview" 
+                     src="https://via.placeholder.com/400x300/1a1a1a/ca8a04?text=Seu+Aventureiro" 
+                     alt="Personagem"
+                     class="w-full h-64 object-cover">
+            </div>
+            
+            <input id="foto" 
+                   type="url"
+                   placeholder="🖼️ Cole a URL da foto aqui" 
+                   class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-yellow-500 mb-4">
+
+            <!-- Informações Básicas -->
+            <div class="space-y-3">
+                <input id="nome" 
+                       placeholder="⚔️ Nome do Personagem"
+                       class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 text-lg font-semibold text-yellow-400 focus:outline-none focus:border-yellow-500">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="classe" 
+                           placeholder="🛡️ Classe"
+                           class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 focus:outline-none focus:border-yellow-500">
+                    
+                    <input id="raca" 
+                           placeholder="🧙 Raça"
+                           class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 focus:outline-none focus:border-yellow-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="relative">
+                        <input id="vida" 
+                               type="number"
+                               placeholder="❤️ Vida"
+                               class="medieval-input w-full border border-red-600 rounded-lg px-4 py-3 focus:outline-none focus:border-red-500">
+                    </div>
+                    
+                    <div class="relative">
+                        <input id="sanidade" 
+                               type="number"
+                               placeholder="🧠 Sanidade"
+                               class="medieval-input w-full border border-purple-600 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Atributos -->
+        <div class="parchment border-2 border-yellow-600 p-6 rounded-2xl">
+            <h3 class="section-title text-yellow-400 text-xl mb-5 text-center">⚡ Atributos</h3>
+            
+            <div class="grid grid-cols-3 gap-3 mb-3">
+                <div class="stat-box text-center">
+                    <label class="block text-xs text-gray-400 mb-2 font-semibold">INTELIGÊNCIA</label>
+                    <input id="int" 
+                           type="number"
+                           class="medieval-input w-full border border-blue-600 rounded-lg px-3 py-3 text-center text-xl font-bold focus:outline-none focus:border-blue-500"
+                           placeholder="0">
+                </div>
+                
+                <div class="stat-box text-center">
+                    <label class="block text-xs text-gray-400 mb-2 font-semibold">FORÇA</label>
+                    <input id="for" 
+                           type="number"
+                           class="medieval-input w-full border border-red-600 rounded-lg px-3 py-3 text-center text-xl font-bold focus:outline-none focus:border-red-500"
+                           placeholder="0">
+                </div>
+                
+                <div class="stat-box text-center">
+                    <label class="block text-xs text-gray-400 mb-2 font-semibold">DESTREZA</label>
+                    <input id="des" 
+                           type="number"
+                           class="medieval-input w-full border border-green-600 rounded-lg px-3 py-3 text-center text-xl font-bold focus:outline-none focus:border-green-500"
+                           placeholder="0">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="stat-box text-center">
+                    <label class="block text-xs text-gray-400 mb-2 font-semibold">VONTADE</label>
+                    <input id="von" 
+                           type="number"
+                           class="medieval-input w-full border border-purple-600 rounded-lg px-3 py-3 text-center text-xl font-bold focus:outline-none focus:border-purple-500"
+                           placeholder="0">
+                </div>
+                
+                <div class="stat-box text-center">
+                    <label class="block text-xs text-gray-400 mb-2 font-semibold">PERCEPÇÃO</label>
+                    <input id="per" 
+                           type="number"
+                           class="medieval-input w-full border border-yellow-600 rounded-lg px-3 py-3 text-center text-xl font-bold focus:outline-none focus:border-yellow-500"
+                           placeholder="0">
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- COLUNA DIREITA - História, Inventário e Habilidades -->
+    <main class="lg:col-span-8 space-y-6 fade-in" style="animation-delay: 0.2s;">
+        
+        <!-- História -->
+        <section class="parchment border-2 border-yellow-600 p-6 rounded-2xl">
+            <h3 class="section-title text-yellow-400 text-xl mb-4">📜 História</h3>
+            <textarea id="historia" 
+                      rows="5" 
+                      placeholder="Conte a história épica do seu personagem..."
+                      class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 resize-none focus:outline-none focus:border-yellow-500"></textarea>
+        </section>
+
+        <!-- Inventário -->
+        <section class="parchment border-2 border-yellow-600 p-6 rounded-2xl">
+            <h3 class="section-title text-yellow-400 text-xl mb-4">🎒 Inventário</h3>
+            <div id="inv" class="inventory-grid"></div>
+        </section>
+
+        <!-- Habilidades -->
+        <section class="parchment border-2 border-yellow-600 p-6 rounded-2xl">
+            <h3 class="section-title text-yellow-400 text-xl mb-4">✨ Habilidades</h3>
+            <textarea id="habilidades" 
+                      rows="5" 
+                      placeholder="Liste as habilidades e magias do seu personagem..."
+                      class="medieval-input w-full border border-gray-600 rounded-lg px-4 py-3 resize-none focus:outline-none focus:border-yellow-500"></textarea>
+        </section>
+
+        <!-- Botões de Ação -->
+        <div class="flex flex-wrap gap-4 justify-center">
+            <button onclick="salvar()" 
+                    class="btn-rpg bg-yellow-600 hover:bg-yellow-500 text-black font-bold px-8 py-3 rounded-lg shadow-xl flex items-center gap-2">
+                <span>💾</span> Salvar Ficha
+            </button>
+
+            <button onclick="exportar()" 
+                    class="btn-rpg bg-green-600 hover:bg-green-500 text-black font-bold px-8 py-3 rounded-lg shadow-xl flex items-center gap-2">
+                <span>📥</span> Exportar
+            </button>
+
+            <label class="btn-rpg bg-blue-600 hover:bg-blue-500 text-black font-bold px-8 py-3 rounded-lg shadow-xl cursor-pointer flex items-center gap-2">
+                <span>📤</span> Importar
+                <input type="file" accept=".json" hidden onchange="importar(this)">
+            </label>
+
+            <button onclick="limparFicha()" 
+                    class="btn-rpg bg-red-600 hover:bg-red-500 text-white font-bold px-8 py-3 rounded-lg shadow-xl flex items-center gap-2">
+                <span>🗑️</span> Limpar
+            </button>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Footer -->
+<footer class="text-center mt-12 text-gray-500 text-sm fade-in" style="animation-delay: 0.3s;">
+    <p>⚔️ Que sua jornada seja lendária ⚔️</p>
+</footer>
+
+<script>
+// Criar slots de inventário
+const inv = document.getElementById("inv");
+
+for(let i = 0; i < 20; i++) {
+    const div = document.createElement("div");
+    div.className = "item-slot relative";
+    
+    const input = document.createElement("input");
+    input.className = "medieval-input w-full h-full border-2 border-gray-700 rounded-lg px-2 py-3 text-center text-sm focus:outline-none focus:border-yellow-500";
+    input.placeholder = "🎁";
+    input.dataset.slot = i;
+    
+    div.appendChild(input);
+    inv.appendChild(div);
+}
+
+// Preview da foto
+document.getElementById("foto").addEventListener("input", (e) => {
+    const preview = document.getElementById("preview");
+    const url = e.target.value.trim();
+    
+    if(url) {
+        preview.src = url;
+        preview.onerror = () => {
+            preview.src = "https://via.placeholder.com/400x300/1a1a1a/ca8a04?text=Imagem+Inválida";
+        };
+    }
+});
+
+// Salvar ficha
+function salvar() {
+    const data = {
+        info: {},
+        inventario: []
+    };
+    
+    // Salvar campos básicos
+    document.querySelectorAll("input[id], textarea[id]").forEach(el => {
+        if(el.id !== "foto") {
+            data.info[el.id] = el.value;
+        } else {
+            data.info.foto = el.value;
+        }
+    });
+    
+    // Salvar inventário separadamente
+    document.querySelectorAll("#inv input").forEach(input => {
+        data.inventario.push(input.value);
+    });
+    
+    localStorage.setItem("fichaRPG", JSON.stringify(data));
+    
+    // Feedback visual
+    mostrarNotificacao("✅ Ficha salva com sucesso!", "success");
+}
+
+// Exportar ficha
+function exportar() {
+    const data = localStorage.getItem("fichaRPG");
+    
+    if(!data) {
+        mostrarNotificacao("❌ Nenhuma ficha para exportar!", "error");
+        return;
+    }
+    
+    const fichaData = JSON.parse(data);
+    const nomePersonagem = fichaData.info.nome || "personagem";
+    const filename = `ficha_${nomePersonagem.toLowerCase().replace(/\s+/g, '_')}.json`;
+    
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    
+    mostrarNotificacao("📥 Ficha exportada!", "success");
+}
+
+// Importar ficha
+function importar(input) {
+    const file = input.files[0];
+    
+    if(!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            
+            // Carregar informações básicas
+            Object.keys(data.info).forEach(key => {
+                const el = document.getElementById(key);
+                if(el) el.value = data.info[key];
+            });
+            
+            // Carregar foto
+            const fotoUrl = data.info.foto || "";
+            if(fotoUrl) {
+                document.getElementById("foto").value = fotoUrl;
+                document.getElementById("preview").src = fotoUrl;
+            }
+            
+            // Carregar inventário
+            if(data.inventario) {
+                const invInputs = document.querySelectorAll("#inv input");
+                data.inventario.forEach((item, index) => {
+                    if(invInputs[index]) {
+                        invInputs[index].value = item;
+                    }
+                });
+            }
+            
+            mostrarNotificacao("📤 Ficha importada com sucesso!", "success");
+        } catch(e) {
+            mostrarNotificacao("❌ Erro ao importar ficha!", "error");
+            console.error(e);
+        }
+    };
+    
+    reader.readAsText(file);
+    input.value = ""; // Limpar input
+}
+
+// Limpar ficha
+function limparFicha() {
+    if(confirm("⚠️ Tem certeza que deseja limpar toda a ficha? Esta ação não pode ser desfeita!")) {
+        document.querySelectorAll("input, textarea").forEach(el => {
+            el.value = "";
+        });
+        
+        document.getElementById("preview").src = "https://via.placeholder.com/400x300/1a1a1a/ca8a04?text=Seu+Aventureiro";
+        
+        mostrarNotificacao("🗑️ Ficha limpa!", "success");
+    }
+}
+
+// Sistema de notificações
+function mostrarNotificacao(mensagem, tipo) {
+    const notif = document.createElement("div");
+    notif.className = `fixed top-4 right-4 px-6 py-4 rounded-lg shadow-2xl z-50 font-bold transform transition-all duration-300 ${
+        tipo === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"
+    }`;
+    notif.style.transform = "translateX(400px)";
+    notif.textContent = mensagem;
+    
+    document.body.appendChild(notif);
+    
+    setTimeout(() => {
+        notif.style.transform = "translateX(0)";
+    }, 10);
+    
+    setTimeout(() => {
+        notif.style.transform = "translateX(400px)";
+        setTimeout(() => notif.remove(), 300);
+    }, 3000);
+}
+
+// Carregar ficha salva ao iniciar
+window.addEventListener("load", () => {
+    const saved = localStorage.getItem("fichaRPG");
+    if(saved) {
+        try {
+            const data = JSON.parse(saved);
+            
+            Object.keys(data.info).forEach(key => {
+                const el = document.getElementById(key);
+                if(el) el.value = data.info[key];
+            });
+            
+            if(data.info.foto) {
+                document.getElementById("preview").src = data.info.foto;
+            }
+            
+            if(data.inventario) {
+                const invInputs = document.querySelectorAll("#inv input");
+                data.inventario.forEach((item, index) => {
+                    if(invInputs[index]) {
+                        invInputs[index].value = item;
+                    }
+                });
+            }
+            
+            console.log("✅ Ficha carregada do localStorage");
+        } catch(e) {
+            console.error("Erro ao carregar ficha:", e);
+        }
+    }
+});
+
+// Auto-save a cada 30 segundos
+setInterval(() => {
+    const temConteudo = Array.from(document.querySelectorAll("input, textarea"))
+        .some(el => el.value.trim() !== "");
+    
+    if(temConteudo) {
+        salvar();
+        console.log("🔄 Auto-save realizado");
+    }
+}, 30000);
+</script>
+
+</body>
+</html>
